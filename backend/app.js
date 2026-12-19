@@ -28,8 +28,6 @@ mongoose
     console.log("Connection failed!");
   });
 
-app.use(bodyParser.json());
-
 //Set access controls so no errors show up
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -44,6 +42,8 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use(bodyParser.json());
+
 app.use("/api/coins", coinRoutes);
 app.use("/api/user", userRoutes);
 app.use("/api/leaderboards", leaderBoardRoutes);
@@ -52,6 +52,9 @@ app.use("/api/cmc", cmcRoutes);
 
 //Anything that goes wrong in a controller ends up here
 app.use((error, req, res, next) => {
+  if (error.name === "CastError" || error.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "That request isn't valid!" });
+  }
   console.error(error.message);
   res.status(500).json({ message: "Something went wrong!" });
 });

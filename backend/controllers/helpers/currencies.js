@@ -2,6 +2,7 @@ const https = require('https');
 
 const requestOptions = {
   method: 'GET',
+  timeout: 5000,
   hostname: 'pro-api.coinmarketcap.com',
   path: '/v1/cryptocurrency/listings/latest?start=1&limit=100&convert=USD',
   headers: {
@@ -18,7 +19,7 @@ exports.getCurrencies = function (callback) {
   if (Date.now() - cached.fetchedAt < CACHE_TIME) {
     return callback(cached.currencies);
   }
-  https.request(requestOptions, (res) => {
+  const request = https.request(requestOptions, (res) => {
     let data = '';
 
     // A chunk of data has been received.
@@ -40,7 +41,9 @@ exports.getCurrencies = function (callback) {
   }).on("error", (err) => {
     console.error('API call error:', err.message);
     callback(cached.currencies);
-  }).end();
+  });
+  request.on("timeout", () => request.destroy(new Error("timed out")));
+  request.end();
 }
 
 //Returns the price of a given currency, or undefined if it isn't in the list
