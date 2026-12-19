@@ -9,8 +9,15 @@ const requestOptions = {
   }
 };
 
-//Returns a callback which gives an array of coin data
+//Prices are kept for a minute so page views don't use up the API's free quota
+const CACHE_TIME = 60 * 1000;
+let cached = { currencies: [], fetchedAt: 0 };
+
+//Gives the callback an array of coin data, or the last known prices if the API can't be reached
 exports.getCurrencies = function (callback) {
+  if (Date.now() - cached.fetchedAt < CACHE_TIME) {
+    return callback(cached.currencies);
+  }
   https.request(requestOptions, (res) => {
     let data = '';
 
@@ -21,25 +28,23 @@ exports.getCurrencies = function (callback) {
 
     res.on('end', () => {
       try {
-        const response = JSON.parse(data);
-        return callback(response.data);
+        const currencies = JSON.parse(data).data;
+        if (Array.isArray(currencies)) {
+          cached = { currencies: currencies, fetchedAt: Date.now() };
+        }
       } catch (error) {
         console.error('Error parsing response:', error);
       }
+      callback(cached.currencies);
     });
   }).on("error", (err) => {
-    console.log('API call error:', err.message);
+    console.error('API call error:', err.message);
+    callback(cached.currencies);
   }).end();
 }
 
-//Returns the price of a given currency in the list of currencies
+//Returns the price of a given currency, or undefined if it isn't in the list
 exports.getCoinPrice = function (id, currencies) {
-  if (id != 0) {
-    const coinInfo = currencies.find(coin => {
-      return coin.id === id;
-    });
-    return coinInfo.quote.USD.price;
-  }
-  //if the coin isnt in the list of currencies, return -1
-  return -1;
+  const coinInfo = currencies.find(coin => coin.id === id);
+  return coinInfo && coinInfo.quote.USD.price;
 }

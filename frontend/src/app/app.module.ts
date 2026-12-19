@@ -3,7 +3,6 @@ import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { NgModule } from "@angular/core";
 import { HttpClientModule, HTTP_INTERCEPTORS } from "@angular/common/http";
 import { FormsModule } from "@angular/forms";
-import { ChartModule } from "primeng/chart";
 import { MatDialogModule } from "@angular/material/dialog";
 import { AppRoutingModule } from "./app-routing.module";
 import {MatExpansionModule} from '@angular/material/expansion';
@@ -25,7 +24,6 @@ import { MycoinsComponent } from "./components/mycoins/mycoins.component";
 import { LoginComponent } from "./auth/login/login.component";
 import { SignupComponent } from "./auth/signup/signup.component";
 import { LeaderBoardComponent } from "./components/leader-board/leader-board.component";
-import { CurrencyGraphsComponent } from "./components/currency-graphs/currency-graphs.component";
 import { ErrorComponent } from "./components/error/error.component";
 
 import { ErrorInterceptor } from "./error-interceptor";
@@ -40,7 +38,6 @@ import { ModalModule } from "ngx-bootstrap/modal";
     NavbarComponent,
     CurrenciesComponent,
     CurrenciesListComponent,
-    CurrencyGraphsComponent,
     NotFoundComponent,
     MycoinsComponent,
     LoginComponent,
@@ -54,7 +51,6 @@ import { ModalModule } from "ngx-bootstrap/modal";
     HttpClientModule,
     AppRoutingModule,
     FormsModule,
-    ChartModule,
     MatDialogModule,
     BrowserAnimationsModule,
     MatExpansionModule,

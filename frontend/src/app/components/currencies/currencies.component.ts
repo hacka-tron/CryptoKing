@@ -33,8 +33,7 @@ export class CurrenciesComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit() {
-    console.log('doing init');
-    //Certains buttons shouldn't appear when loged in/out
+    //Certains buttons shouldn't appear when logged in/out
     this.userIsAuthenticated = this.authService.getIsAuth();
     this.authListnerSubs = this.authService
       .getAuthStatusListner()
@@ -86,11 +85,10 @@ export class CurrenciesComponent implements OnInit, OnDestroy {
   onFavoritePropRemoved(currencyProp: CurrencyProp) {
     const indOfFavorite = this.favoriteProps.findIndex(curProp => curProp.currency.id == currencyProp.currency.id);
     this.currencyProps.find(curProp => curProp.currency.id == currencyProp.currency.id).isFavorite = false;
-    this.favoriteProps.splice(indOfFavorite, indOfFavorite + 1);
+    this.favoriteProps.splice(indOfFavorite, 1);
   }
 
   ngOnDestroy() {
-    console.log('running on destroy');
     this.authListnerSubs.unsubscribe();
     this.currencyListenerSubs.unsubscribe();
     if (this.dollarListenerSubs) {

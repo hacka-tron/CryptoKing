@@ -1,0 +1,9 @@
+{
+  "env": {
+    "ENV": "dev",
+    "JWT_KEY": "any long random string",
+    "CMC_KEY": "a free key from coinmarketcap.com/api",
+    "MONGO_LOCAL_PORT": "27017",
+    "MONGO_DB_NAME": "cryptoking"
+  }
+}

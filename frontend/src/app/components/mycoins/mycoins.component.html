@@ -39,7 +39,7 @@
           placeholder="Wallet Name"
           required
         />
-        <div *ngIf="addWalletForm.controls.name.invalid && addWalletForm.controls.name.touched" class="invalid-feedback">
+        <div *ngIf="addWalletForm.controls.name?.invalid && addWalletForm.controls.name.touched" class="invalid-feedback">
           Must add a name
         </div>
         <button
@@ -95,7 +95,7 @@
       <thead>
         <tr>
           <th scope="col">Coin</th>
-          <th scope="col">Ammount</th>
+          <th scope="col">Amount</th>
           <th scope="col">Value($)</th>
           <th scope="col">Sell</th>
         </tr>
@@ -103,16 +103,16 @@
       <tbody>
         <tr>
           <td scope="row">Dollars</td>
-          <td>{{ curWallet.dollars }}</td>
-          <td>{{ curWallet.dollars }}</td>
+          <td>{{ curWallet.dollars | number: '1.2-2' }}</td>
+          <td>{{ curWallet.dollars | number: '1.2-2' }}</td>
           <td></td>
         </tr>
       </tbody>
       <tbody *ngFor="let coin of curWallet.coins">
         <tr *ngIf="getCoinValue(coin.id, coin.ammount) > MINIMUM_DISPLAY_VALUE">
           <td scope="row">{{ getCoinName(coin.id) }}</td>
-          <td>{{ coin.ammount }}</td>
-          <td>{{ getCoinValue(coin.id, coin.ammount) }}</td>
+          <td>{{ coin.ammount | number: '1.0-6' }}</td>
+          <td>{{ getCoinValue(coin.id, coin.ammount) | number: '1.2-2' }}</td>
           <td>
             <button
               class="btn-danger btn-sm btn"
@@ -143,10 +143,10 @@
                     placeholder="{{ getCoinSymbol(coin.id) }} to sell"
                     type="number"
                     required
+                    step="any"
                     [max]="coin.ammount"
-                    pattern="^[0-9]*$"
                   />
-                  <div *ngIf="sellCoinForm.controls.ammount.invalid && sellCoinForm.controls.ammount.touched" class="invalid-feedback">
+                  <div *ngIf="sellCoinForm.controls.ammount?.invalid && sellCoinForm.controls.ammount.touched" class="invalid-feedback">
                     <div *ngIf="sellCoinForm.controls.ammount.errors.required">
                       Must add an input
                     </div>
@@ -173,7 +173,7 @@
       <tr>
         <th scope="row">Total Value</th>
         <td>~</td>
-        <td>{{ findTotalValue(curWallet.id) }}</td>
+        <td>{{ findTotalValue(curWallet.id) | number: '1.2-2' }}</td>
         <td></td>
       </tr>
     </table>

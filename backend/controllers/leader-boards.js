@@ -4,16 +4,6 @@ const User = require("../models/user");
 const Currencies = require("./helpers/currencies");
 const WalletHelper = require("./helpers/wallet");
 
-//Returns the position of the user with the given userName in the leaderBoard
-function userPos(userName, leaderBoard) {
-  for (i = 0; i < leaderBoard.length; i++) {
-    if (leaderBoard[i].userName == userName) {
-      return i;
-    }
-  }
-  return -1;
-}
-
 function findUserByWallet(walletOwner, users) {
   var user = users.find(user => {
     return walletOwner == user._id;
@@ -30,14 +20,14 @@ exports.getLeaderBoard = (req, res, next) => {
         Currencies.getCurrencies(currencies => {
           var walletInfo = [];
           const leaderBoard = [];
-          for (wallet of wallets) {
-            walletCoins = coins.filter(coin => coin.wallet == wallet._id);
+          for (const wallet of wallets) {
+            const walletCoins = coins.filter(coin => coin.wallet == wallet._id);
             walletInfo.push([
               wallet.owner,
               WalletHelper.getWalletValue(wallet.dollars, walletCoins, currencies)
             ]);
           }
-          for (wallet of walletInfo) {
+          for (const wallet of walletInfo) {
             leaderBoard.push({
               userName: findUserByWallet(wallet[0], users),
               walletWorth: wallet[1]

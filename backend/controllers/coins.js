@@ -2,86 +2,79 @@ const Coin = require("../models/coin");
 const Wallet = require("../models/wallet");
 const Currencies = require("./helpers/currencies");
 
-//Gets a list of all coins in a specified wallet
-exports.getCoins = (req, res, next) => {
-  Coin.find({ wallet: req.body.wallet }).then(coins => {
-    res.status(200).json({
-      messsage: "Coins fetched succsfully",
-      coins: coins
-    });
-  });
-};
+const getPrice = coinId =>
+  new Promise(resolve =>
+    Currencies.getCurrencies(currencies =>
+      resolve(Currencies.getCoinPrice(coinId, currencies))
+    )
+  );
 
-//Gets the specified coin from the specified wallet
-exports.getCoin = (req, res, next) => {
-  Coin.findOne({ id: req.params.id, wallet: req.body.wallet }).then(coin => {
-    if (coin) {
-      res.status(200).json({ message: "Coin fetched sucessfully", coin: coin });
-    } else {
-      res.status(404).json({ message: "Coin not found!" });
+const isPositive = value => Number.isFinite(value) && value > 0;
+
+//Adds a new coin to the wallet, and subtracts the dollar value of that coin from the wallet dollars
+exports.buyCoin = async (req, res, next) => {
+  try {
+    const { cost, coinId } = req.body;
+    const walletId = String(req.body.walletId);
+    const price = await getPrice(coinId);
+    if (!isPositive(cost) || !price) {
+      return res.status(400).json({ message: "That purchase isn't valid!" });
     }
-  });
+    //Only matches the user's own wallet, and only when it has enough dollars
+    const wallet = await Wallet.findOneAndUpdate(
+      { _id: walletId, owner: req.userData.userId, dollars: { $gte: cost } },
+      { $inc: { dollars: -cost } },
+      { new: true }
+    );
+    if (!wallet) {
+      return res.status(400).json({ message: "Not enough dollars in that wallet!" });
+    }
+    const coin = await Coin.findOneAndUpdate(
+      { id: coinId, wallet: walletId },
+      { $inc: { ammount: cost / price } },
+      { new: true, upsert: true }
+    );
+    res.status(201).json({
+      message: "Coin bought successfully",
+      coin: coin,
+      dollars: wallet.dollars
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
-//Adds a new coin to the wallet, and subtracts the dollar value of that coin from the wallet dollars
-exports.buyCoin = (req, res, next) => {
-  Currencies.getCurrencies(function(currencies) {
-    var coinsToBuy =
-      req.body.cost / Currencies.getCoinPrice(req.body.coinId, currencies);
-    Wallet.findOneAndUpdate(
-      { _id: req.body.walletId },
-      { $inc: { dollars: -req.body.cost } }
-    ).then(wallet => {
-      var updatedDollars = wallet.dollars - req.body.cost;
-      Coin.findOneAndUpdate(
-        { id: req.body.coinId, wallet: req.body.walletId },
-        { $inc: { ammount: coinsToBuy } }
-      ).then(updatedCoin => {
-        if (updatedCoin) {
-          res.status(201).json({
-            message: "Coin bought succesfully",
-            coin: updatedCoin,
-            dollars: updatedDollars
-          });
-        } else {
-          const coin = new Coin({
-            id: req.body.coinId,
-            ammount: coinsToBuy,
-            wallet: req.body.walletId
-          });
-          coin.save().then(createdCoin => {
-            res.status(201).json({
-              message: "Coin bought succesfully",
-              coin: createdCoin,
-              dollars: updatedDollars
-            });
-          });
-        }
-      });
+//Removes some of a coin from the wallet, and adds its dollar value to the wallet dollars
+exports.sellCoin = async (req, res, next) => {
+  try {
+    const { ammount, coinId } = req.body;
+    const walletId = String(req.body.walletId);
+    const price = await getPrice(coinId);
+    if (!isPositive(ammount) || !price) {
+      return res.status(400).json({ message: "That sale isn't valid!" });
+    }
+    if (!(await Wallet.exists({ _id: walletId, owner: req.userData.userId }))) {
+      return res.status(404).json({ message: "Wallet not found!" });
+    }
+    const coin = await Coin.findOneAndUpdate(
+      { id: coinId, wallet: walletId, ammount: { $gte: ammount } },
+      { $inc: { ammount: -ammount } },
+      { new: true }
+    );
+    if (!coin) {
+      return res.status(400).json({ message: "You don't have that much to sell!" });
+    }
+    const wallet = await Wallet.findOneAndUpdate(
+      { _id: walletId },
+      { $inc: { dollars: ammount * price } },
+      { new: true }
+    );
+    res.status(201).json({
+      message: "Coin sold successfully",
+      coin: coin,
+      dollars: wallet.dollars
     });
-  });
-};
-
-//Adds a new coin to the wallet, and subtracts the dollar value of that coin from the wallet dollars
-exports.sellCoin = (req, res, next) => {
-  Currencies.getCurrencies(function(currencies) {
-    var cost =
-      req.body.ammount * Currencies.getCoinPrice(req.body.coinId, currencies);
-    Wallet.findOneAndUpdate(
-      { _id: req.body.walletId },
-      { $inc: { dollars: cost } }
-    ).then(wallet => {
-      var updatedDollars = wallet.dollars + cost;
-      Coin.findOneAndUpdate(
-        { id: req.body.coinId, wallet: req.body.walletId },
-        { $inc: { ammount: -req.body.ammount } }
-      ).then(updatedCoin => {
-        res.status(201).json({
-          message: "Coin Sold succesfully",
-          coin: updatedCoin,
-          dollars: updatedDollars
-        });
-      });
-    });
-  });
+  } catch (error) {
+    next(error);
+  }
 };

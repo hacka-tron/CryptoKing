@@ -44,15 +44,10 @@ exports.createUser = (req, res, next) => {
 
 exports.userLogin = (req, res, next) => {
   let fetchedUser;
-  User.findOne({ email: req.body.email })
+  User.findOne({ email: String(req.body.email) })
     .then(user => {
-      if (!user) {
-        return res.status(401).json({
-          message: "Auth failed"
-        });
-      }
       fetchedUser = user;
-      return bcrypt.compare(req.body.password, user.password);
+      return user && bcrypt.compare(req.body.password, user.password);
     })
     .then(result => {
       if (!result) {
@@ -60,7 +55,6 @@ exports.userLogin = (req, res, next) => {
           message: "The email or password you entered is incorrect!"
         });
       }
-      console.log("Loged in!");
       const token = jwt.sign(
         { email: fetchedUser.email, userId: fetchedUser._id },
         process.env.JWT_KEY,
@@ -82,13 +76,21 @@ exports.userLogin = (req, res, next) => {
 };
 
 exports.changeCurWallet = (req, res, next) => {
-  User.updateOne(
-    { _id: req.userData.userId },
-    { $set: { curWallet: req.body.walletId } }
-  ).then(updatedUser => {
-    res.status(200).json({
-      message: "User curWallet set successfully",
-      curWalletId: req.body.walletId
-    });
-  });
+  const walletId = String(req.body.walletId);
+  Wallet.findOne({ _id: walletId, owner: req.userData.userId })
+    .then(wallet => {
+      if (!wallet) {
+        return res.status(404).json({ message: "Wallet not found!" });
+      }
+      return User.updateOne(
+        { _id: req.userData.userId },
+        { $set: { curWallet: walletId } }
+      ).then(updatedUser => {
+        res.status(200).json({
+          message: "User curWallet set successfully",
+          curWalletId: walletId
+        });
+      });
+    })
+    .catch(next);
 };

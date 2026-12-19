@@ -35,7 +35,7 @@ app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Origin, X-Requested-Width, Content-Type, Accept, Authorization"
+    "Origin, X-Requested-With, Content-Type, Accept, Authorization"
   );
   res.setHeader(
     "Access-Control-Allow-Methods",
@@ -49,5 +49,11 @@ app.use("/api/user", userRoutes);
 app.use("/api/leaderboards", leaderBoardRoutes);
 app.use("/api/wallets", walletRoutes);
 app.use("/api/cmc", cmcRoutes);
+
+//Anything that goes wrong in a controller ends up here
+app.use((error, req, res, next) => {
+  console.error(error.message);
+  res.status(500).json({ message: "Something went wrong!" });
+});
 
 module.exports = app;

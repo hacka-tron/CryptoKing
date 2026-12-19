@@ -19,7 +19,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   constructor(private authService: AuthService) { }
 
   ngOnInit() {
-    //Certains tabs should/shouldn't appear when loged in/out
+    //Certain tabs should/shouldn't appear when logged in/out
     this.userIsAuthenticated = this.authService.getIsAuth();
     this.authListnerSubs = this.authService
       .getAuthStatusListner()

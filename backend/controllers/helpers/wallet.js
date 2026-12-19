@@ -1,8 +1,8 @@
 exports.createWalletArray = function(wallets, coins) {
   var walletsArray = [];
-  for (wallet of wallets) {
-    matchedCoins = [];
-    for (coin of coins) {
+  for (const wallet of wallets) {
+    const matchedCoins = [];
+    for (const coin of coins) {
       if (coin.wallet == wallet._id) {
         matchedCoins.push(coin);
       }
@@ -14,8 +14,8 @@ exports.createWalletArray = function(wallets, coins) {
 
 exports.getWalletValue = (dollars, wallet, currencies) => {
   var totalValue = dollars;
-  for (coin of wallet) {
-    coinInfo = currencies.find(currency => {
+  for (const coin of wallet) {
+    const coinInfo = currencies.find(currency => {
       return currency.id == coin.id;
     });
     if (coinInfo) {
