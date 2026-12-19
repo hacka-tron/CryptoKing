@@ -12,7 +12,8 @@ const app = express();
 
 const db_name = process.env.MONGO_DB_NAME
 
-const prod_uri = `mongodb+srv://${process.env.MONGO_PROD_USER}:${process.env.MONGO_PROD_PW}@cluster.${process.env.MONGO_CLUSTER_PATH}.mongodb.net/?retryWrites=true&w=majority&appName=${process.env.MONGO_CLUSTER_NAME}`;
+//Online, the server signs in to MongoDB with its AWS role, so there is no database password to keep
+const prod_uri = `mongodb+srv://cluster.${process.env.MONGO_CLUSTER_PATH}.mongodb.net/?authSource=%24external&authMechanism=MONGODB-AWS&retryWrites=true&w=majority&appName=${process.env.MONGO_CLUSTER_NAME}`;
 
 const dev_uri = `mongodb://localhost:${process.env.MONGO_LOCAL_PORT}/${db_name}?retryWrites=true`;
 

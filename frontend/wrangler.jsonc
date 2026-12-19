@@ -1,0 +1,14 @@
+{
+  "name": "cryptoking",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "cryptoking.fyi", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist/cryptoKing",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "single-page-application"
+  },
+  // The free database pauses after 60 quiet days, so look at it twice a week
+  "triggers": { "crons": ["0 12 * * 1,4"] }
+}

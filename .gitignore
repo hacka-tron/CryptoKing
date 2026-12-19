@@ -4,3 +4,4 @@ dist/
 .env
 nodemon.json
 .DS_Store
+.wrangler/
