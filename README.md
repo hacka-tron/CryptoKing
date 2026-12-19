@@ -1,6 +1,6 @@
 # CryptoKing
 
-My first website. I started it in August 2018 to teach myself web development, and came back in 2024 to update it and put it online.
+The first website I ever built. I started it in August 2018 to teach myself web development and wrote it completely by hand, before AI could write code for you. I came back in 2024 to update it and put it online.
 
 Play it at [cryptoking.fyi](https://cryptoking.fyi).
 
@@ -49,4 +49,4 @@ Then open http://localhost:4200.
 
 ## Looking back
 
-I learned Angular, Node and MongoDB by piecing this together from tutorials, and it shows. In 2026 I cleaned it up for my portfolio. I removed files that should never have been committed, fixed some bugs, and made sure players can only touch their own wallets. The design is the original.
+This is my first code, and it shows. In 2026 I cleaned it up for my portfolio, with AI helping. I removed files that should never have been committed, fixed some bugs, and made sure players can only touch their own wallets. The design is the original.
