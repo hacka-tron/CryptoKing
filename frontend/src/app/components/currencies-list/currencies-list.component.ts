@@ -26,7 +26,6 @@ export class CurrenciesListComponent {
   buyCoin(ammount: number, coinId: number, walletId: string) {
     if (confirm("Are You Sure?")) {
       this.currencyService.buyCoin(ammount, coinId, walletId);
-      console.log('coin purchased.');
       const curProp = this.currencyProps.find(curProp => curProp.currency.id == coinId);
       curProp.beingBought = 0;
       this.toggleToBuy(curProp);

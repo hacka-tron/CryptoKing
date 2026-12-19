@@ -1,12 +1,9 @@
 # Workflow name
 name: Continuous Deployment
 
-# This allows manual start of the pipeline as needed.
-on: 
+# Only runs when started by hand.
+on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'frontend/**'
 
 # The list of jobs to run 
 jobs:
@@ -47,11 +44,9 @@ jobs:
       # 5. Build Angular
       - name: Build Angular Application
         run: |
-          ls
           cd frontend
-          npm install -g @angular/cli@17.3.6
-          npm install
-          ng build --configuration production
+          npm ci
+          npx ng build --configuration production
           
       # 6. Copy to S3 bucket.
       - name: Copy to S3 Bucket

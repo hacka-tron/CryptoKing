@@ -235,7 +235,7 @@ export class CurrencyService {
     var total = wallet.dollars;
     for (let coin of wallet.coins) {
       total +=
-        coin.ammount * this.findItemById(coin.id, this.currencies).USD.price;
+        coin.ammount * (this.findItemById(coin.id, this.currencies)?.USD.price ?? 0);
     }
     return total;
   }

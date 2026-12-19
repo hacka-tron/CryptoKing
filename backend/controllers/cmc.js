@@ -1,6 +1,6 @@
 const Currencies = require("./helpers/currencies");
 
-//Gets a list of all coins in a specified wallet
+//Gets the current prices of the top 100 coins
 exports.getCurrencyList = (req, res, next) => {
     Currencies.getCurrencies(function (currencies) {
         res.status(201).json({

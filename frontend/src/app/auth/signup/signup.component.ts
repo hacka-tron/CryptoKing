@@ -27,8 +27,8 @@ export class SignupComponent implements OnInit, OnDestroy {
     if (form.invalid) {
       return;
     }
-    this.isLoading = true;
     if (form.value.password == form.value.confirmPassword) {
+      this.isLoading = true;
       this.authService.createUser(
         form.value.email,
         form.value.userName,

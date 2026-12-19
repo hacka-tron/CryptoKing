@@ -1,5 +1,4 @@
 const app = require("./app");
-const debug = require("debug")("node-angular");
 const http = require("http");
 const serverless = require("serverless-http");
 
@@ -36,7 +35,7 @@ if (process.env.ENV == 'Lambda') {
     if (error.syscall !== "listen") {
       throw error;
     }
-    const bind = typeof addr === "string" ? "pipe " + addr : "port " + port;
+    const bind = "port " + port;
     switch (error.code) {
       case "EACCES":
         console.error(bind + " requires elevated privileges");
@@ -54,7 +53,7 @@ if (process.env.ENV == 'Lambda') {
   const onListening = () => {
     const addr = server.address();
     const bind = typeof addr === "string" ? "pipe " + addr : "port " + port;
-    debug("Listening on " + bind);
+    console.log("Listening on " + bind);
   };
   
   const server = http.createServer(app);

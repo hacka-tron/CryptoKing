@@ -1,30 +1,50 @@
 # CryptoKing
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 6.0.8.
-A live version of this site is available at http://cryptokingapp.online/
+My first website. I started it in August 2018 to teach myself web development, and came back in 2024 to update it and put it online.
 
-## Upcoming Features
+It is a crypto trading game. Everyone starts with $1,000 of fake money, buys and sells the top 100 coins at real prices, and tries to climb the leaderboard.
 
-* ~~Add favorites feature in currencies tab~~
-* ~~Create a wallet and the ability to buy coins on the currencies tab~~
-* ~~Fix compilation issue and and loading issues~~
-* ~~Add validation~~ 
-* ~~Have data persist upon reloads~~
-* ~~Finally adding comments!!(Probably shouldn't be a feature)~~
-* ~~Add login/user creation~~
-* ~~Add individual user walets~~
-* ~~Add leader board feature~~
-* ~~Fix up sell coin UI~~
-* ~~Add loading spinner when resources loading~~
-* ~~Add the ability to create multiple wallets~~
-* ~~Add the ability to rename wallets~~
-* ~~Add the ability to remove wallets~~
-* Add the ability to choose the initial dollar ammount
-* Add more descriptive errors
-* Add graphs and tools to track portfolio 
-* Overall UI work(Will be expanded later, focusing on functionality at the moment)
+![The list of coins with two favorites](docs/currencies.png)
 
+![A wallet holding dollars, Bitcoin, Ethereum and Solana](docs/wallet.png)
 
-## Further help
+## What it does
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+- Shows prices for the top 100 coins from CoinMarketCap
+- Lets players sign up, log in and save favorites while they browse
+- Buys and sells coins from one or more wallets
+- Ranks every wallet by what it is worth right now
+
+## How it is built
+
+It uses the MEAN stack, which is MongoDB, Express, Angular and Node. The frontend is a static Angular site. The backend runs as a normal server on your computer and as an AWS Lambda function online.
+
+| Folder | What is in it |
+| --- | --- |
+| `frontend/` | The Angular app |
+| `backend/` | The Express API, with accounts, wallets, trades and the leaderboard |
+
+## Run it yourself
+
+You need Node 20 or later, MongoDB running on your computer, and a free [CoinMarketCap API key](https://coinmarketcap.com/api/).
+
+```sh
+cd backend
+npm install
+cp nodemon.example.json nodemon.json   # then add your own keys
+npm run dev
+```
+
+In a second terminal, run
+
+```sh
+cd frontend
+npm install
+npm start
+```
+
+Then open http://localhost:4200.
+
+## Looking back
+
+I learned Angular, Node and MongoDB by piecing this together from tutorials, and it shows. In 2026 I cleaned it up for my portfolio. I removed files that should never have been committed, fixed some bugs, and made sure players can only touch their own wallets. The design is the original.

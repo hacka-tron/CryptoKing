@@ -3,6 +3,7 @@ import { BsModalService } from "ngx-bootstrap/modal";
 import { BsModalRef } from "ngx-bootstrap/modal/bs-modal-ref.service";
 
 import { CurrencyService } from "../../services/currency.service";
+import { ErrorService } from "../../services/error.service";
 
 import { Currency } from "../models/Currencies";
 import { Wallet } from "../models/Wallet";
@@ -29,13 +30,19 @@ export class MycoinsComponent implements OnInit, OnDestroy {
   private walletListenerSubs: Subscription;
   private currencyListenerSubs: Subscription;
   private activeWalletIdSubs: Subscription;
+  private errorSubs: Subscription;
 
   constructor(
     private currencyService: CurrencyService,
-    private modalService: BsModalService
+    private modalService: BsModalService,
+    private errorService: ErrorService
   ) { }
 
   ngOnInit() {
+    //Show the wallet again when a request is refused
+    this.errorSubs = this.errorService.postErrorMessages().subscribe(() => {
+      this.isLoading = false;
+    });
     this.currencyService.getCurrencies();
     this.currencyService.getWallets();
 
@@ -64,14 +71,14 @@ export class MycoinsComponent implements OnInit, OnDestroy {
   }
 
   getCoinName(id: number) {
-    return this.currencyService.findItemById(id, this.currencies).name;
+    return this.currencyService.findItemById(id, this.currencies)?.name ?? "Unlisted coin";
   }
   getCoinSymbol(id: number) {
-    return this.currencyService.findItemById(id, this.currencies).symbol;
+    return this.currencyService.findItemById(id, this.currencies)?.symbol;
   }
   getCoinValue(id: number, ammount: number) {
     return (
-      ammount * this.currencyService.findItemById(id, this.currencies).USD.price
+      ammount * (this.currencyService.findItemById(id, this.currencies)?.USD.price ?? 0)
     );
   }
 
@@ -120,5 +127,6 @@ export class MycoinsComponent implements OnInit, OnDestroy {
     this.walletListenerSubs.unsubscribe();
     this.currencyListenerSubs.unsubscribe();
     this.activeWalletIdSubs.unsubscribe();
+    this.errorSubs.unsubscribe();
   }
 }

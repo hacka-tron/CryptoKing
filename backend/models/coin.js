@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-//const uniqueValidator = require("mongoose-unique-validator");
 
 const coinSchema = mongoose.Schema({
   id: { type: Number, required: true },
