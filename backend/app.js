@@ -12,21 +12,31 @@ const app = express();
 
 const db_name = process.env.MONGO_DB_NAME
 
-const prod_uri = `mongodb+srv://${process.env.MONGO_PROD_USER}:${process.env.MONGO_PROD_PW}@cluster.${process.env.MONGO_CLUSTER_PATH}.mongodb.net/?retryWrites=true&w=majority&appName=${process.env.MONGO_CLUSTER_NAME}`;
+//Online, the server signs in to MongoDB with its AWS role, so there is no database password to keep
+const prod_uri = `mongodb+srv://cluster.${process.env.MONGO_CLUSTER_PATH}.mongodb.net/?authSource=%24external&authMechanism=MONGODB-AWS&retryWrites=true&w=majority&appName=${process.env.MONGO_CLUSTER_NAME}`;
 
 const dev_uri = `mongodb://localhost:${process.env.MONGO_LOCAL_PORT}/${db_name}?retryWrites=true`;
 
-mongoose
-  .connect(
-    process.env.ENV != 'dev' ? prod_uri : dev_uri,
-  )
-  .then(() => {
-    console.log("Connected to database!");
-  })
-  .catch((e) => {
-    console.log(e);
-    console.log("Connection failed!");
-  });
+//Connects once, and tries again on the next request if that didn't work
+let connecting;
+const connect = () => {
+  if (!connecting) {
+    connecting = mongoose
+      .connect(process.env.ENV != "dev" ? prod_uri : dev_uri, {
+        serverSelectionTimeoutMS: 8000
+      })
+      .then(() => {
+        console.log("Connected to database!");
+      })
+      .catch(error => {
+        connecting = undefined;
+        console.error("Connection failed!", error.message);
+        throw error;
+      });
+  }
+  return connecting;
+};
+connect().catch(() => {});
 
 //Set access controls so no errors show up
 app.use((req, res, next) => {
@@ -44,11 +54,17 @@ app.use((req, res, next) => {
 
 app.use(bodyParser.json());
 
+//Prices don't need the database, so they still load without it
+app.use("/api/cmc", cmcRoutes);
+
+app.use((req, res, next) => {
+  connect().then(() => next(), next);
+});
+
 app.use("/api/coins", coinRoutes);
 app.use("/api/user", userRoutes);
 app.use("/api/leaderboards", leaderBoardRoutes);
 app.use("/api/wallets", walletRoutes);
-app.use("/api/cmc", cmcRoutes);
 
 //Anything that goes wrong in a controller ends up here
 app.use((error, req, res, next) => {

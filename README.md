@@ -2,6 +2,8 @@
 
 My first website. I started it in August 2018 to teach myself web development, and came back in 2024 to update it and put it online.
 
+Play it at [cryptoking.fyi](https://cryptoking.fyi).
+
 It is a crypto trading game. Everyone starts with $1,000 of fake money, buys and sells the top 100 coins at real prices, and tries to climb the leaderboard.
 
 ![The list of coins with two favorites](docs/currencies.png)
@@ -17,7 +19,7 @@ It is a crypto trading game. Everyone starts with $1,000 of fake money, buys and
 
 ## How it is built
 
-It uses the MEAN stack, which is MongoDB, Express, Angular and Node. The frontend is a static Angular site. The backend runs as a normal server on your computer and as an AWS Lambda function online.
+It uses the MEAN stack, which is MongoDB, Express, Angular and Node. The frontend is a static Angular site. The backend runs as a normal server on your computer. Online, Cloudflare serves the site, the backend is an AWS Lambda function, and the database is a free MongoDB Atlas cluster.
 
 | Folder | What is in it |
 | --- | --- |

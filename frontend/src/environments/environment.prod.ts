@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  backendApiUrl: "https://7ojhfgpvbeuge3jj4lzjkbs2va0ronaw.lambda-url.us-east-2.on.aws/api"
+  backendApiUrl: "https://sr6gmlhmpdcibrmylpvph34i5a0ulzur.lambda-url.us-east-1.on.aws/api"
 };
